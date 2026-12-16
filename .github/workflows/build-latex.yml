@@ -1,0 +1,52 @@
+name: Build and Commit LaTeX PDFs
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - '**.tex'
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install TeX Live with XeLaTeX and LuaLaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-xetex texlive-luatex texlive-latex-extra latexmk
+
+      - name: Find changed .tex files
+        id: get_files
+        run: |
+          FILES=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- '*.tex')
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$FILES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Compile LaTeX documents
+        if: steps.get_files.outputs.files != ''
+        run: |
+          while IFS= read -r tex_file; do
+            if [ -n "$tex_file" ]; then
+              echo "Compiling $tex_file..."
+              dir=$(dirname "$tex_file")
+              base=$(basename "$tex_file")
+              # Use -xelatex for XeLaTeX, or change to -lualatex for LuaLaTeX
+              (cd "$dir" && latexmk -lualatex -interaction=nonstopmode "$base")
+              (cd "$dir" && latexmk -c "$base")
+            fi
+          done <<< "${{ steps.get_files.outputs.files }}"
+
+      - name: Commit and push PDFs
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: auto-compile LaTeX PDFs"
+          file_pattern: "*.pdf **/*.pdf"
