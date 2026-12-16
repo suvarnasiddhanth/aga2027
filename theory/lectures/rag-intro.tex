@@ -265,10 +265,10 @@ generating the next token $y_i$.
     \[
         p(y_1, \ldots, y_n) =
             \prod_{j=0}^{n_s-1} \prod_{i=1}^{s}
-                p_\theta\big(\,y_{s \cdot j + i} \,\big| \,
-                    \big[\mathcal{R_c}(q_j^{s,\ell}), y_{(<s \cdot j + i)}\big]\big)
+                p_\theta\big(\,y_{j \cdot s + i} \,\big| \,
+                    \big[\mathcal{R_c}(q_j^{s,\ell}), y_{(<j \cdot s + i)}\big]\big)
     \]
-    where $q_j^{s,\ell} = y_{s \cdot j - \ell + 1}, \ldots, y_{s \cdot j}$
+    where $q_j^{s,\ell} = y_{j \cdot s - \ell + 1}, \ldots, y_{j \cdot s}$
 
 \end{frame}
 
