@@ -246,8 +246,8 @@ generating the next token $y_i$.
     \[
         p(y_1, \ldots, y_n) =
             \prod_{j=0}^{n_s-1} \prod_{i=1}^{s}
-                p_\theta\big(\,y_{s \cdot j + i} \,\big| \,
-                    \big[\mathcal{R_c}(y_{<s \cdot j}), y_{(<s \cdot j + i)}\big]\big)
+                p_\theta\big(\,y_{j \cdot s + i} \,\big| \,
+                    \big[\mathcal{R_c}(y_{<j \cdot s}), y_{(<j \cdot s + i)}\big]\big)
     \]
 
     $n_s = n/s$ is the number of retrieval strides.
